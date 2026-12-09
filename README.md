@@ -1,4 +1,4 @@
-# Filmanesia Lite
+#  ProjectCinema
 
 Frontend mandiri (React + Vite + TypeScript, Axios, TanStack Query) yang mengikuti pola pemanggilan data pada `rizalfirmansyah120593-byte/Filmanesia_v3`.
 
