@@ -1229,26 +1229,61 @@ select.chip {
   .hero-btn {
     padding: 0 12px;
   }
-
   .hdr .wrap {
-    gap: 10px;
+    padding-left: 12px;
+    padding-right: 5px;
+  }
+
+  /* MOBILE NAVBAR */
+  .hdr .wrap {
+    gap: 8px;
+    min-width: 0;
   }
 
   .logo {
-    font-size: 18px;
+    font-size: 17px;
+    flex-shrink: 0;
   }
 
   .nav {
-    gap: 2px;
+    display: flex;
+    flex: 1;
+    min-width: 0;
+    gap: 0;
+    justify-content: center;
   }
 
   .nav a {
-    padding: 6px 8px;
-    font-size: 13px;
+    padding: 6px 6px;
+    font-size: 12px;
+    white-space: nowrap;
+  }
+
+  /* SEARCH BAR MOBILE */
+  .sbox {
+    display: block;
+    width: 115px;
+    min-width: 0;
+    flex: 0 1 115px;
+    padding: 8px 15px;
+    font-size: 12px;
+  }
+}
+
+@media (max-width: 360px) {
+  .logo {
+    font-size: 15px;
+  }
+
+  .nav a {
+    padding: 6px 4px;
+    font-size: 11px;
   }
 
   .sbox {
-    display: none;
+    width: 90px;
+    flex-basis: 90px;
+    padding: 10px;
   }
 }
 
