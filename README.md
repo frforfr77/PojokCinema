@@ -4,7 +4,7 @@ Frontend mandiri (React + Vite + TypeScript, Axios, TanStack Query) yang mengiku
 
 ## Tentang sumber data
 
-Filmanesia_v3 tidak memiliki backend khusus untuk data film. Data film diambil langsung dari **TMDB** (The Movie Database), API publik pihak ketiga, dipanggil langsung dari browser. Proyek ini meniru pola endpoint yang sama dari `src/pages/Home/Fetcher.js` milik mereka.
+PojokCinema tidak memiliki backend khusus untuk data film. Data film diambil langsung dari **TMDB** (The Movie Database), API publik pihak ketiga, dipanggil langsung dari browser. Proyek ini meniru pola endpoint yang sama dari `src/pages/Home/Fetcher.js` milik mereka.
 
 Fitur akun, watchlist (Supabase), artikel editorial, dan otomatisasi (PocketBase, Facebook) milik repo asli **tidak** disertakan karena membutuhkan infrastruktur milik Anda sendiri.
 
