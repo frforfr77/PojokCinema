@@ -143,7 +143,19 @@ h3 {
   padding: 9px 17px;
 
   width: min(260px, 40vw);
+  min-width: 0;
+  box-sizing: border-box;
   font: inherit;
+  transition:
+    border-color 0.18s ease,
+    box-shadow 0.18s ease,
+    background 0.18s ease;
+}
+
+.sbox:focus {
+  outline: none;
+  border-color: rgba(232, 163, 61, 0.65);
+  box-shadow: 0 0 0 3px rgba(232, 163, 61, 0.12);
 }
 
 .sbox::placeholder {
@@ -1258,16 +1270,6 @@ select.chip {
     font-size: 12px;
     white-space: nowrap;
   }
-
-  /* SEARCH BAR MOBILE */
-  .sbox {
-    display: block;
-    width: 115px;
-    min-width: 0;
-    flex: 0 1 115px;
-    padding: 8px 15px;
-    font-size: 12px;
-  }
 }
 
 @media (max-width: 360px) {
@@ -1278,12 +1280,6 @@ select.chip {
   .nav a {
     padding: 6px 4px;
     font-size: 11px;
-  }
-
-  .sbox {
-    width: 90px;
-    flex-basis: 90px;
-    padding: 10px;
   }
 }
 
@@ -1627,5 +1623,270 @@ select.chip {
 
   .ep .still {
     width: 100%;
+  }
+}
+
+/* =========================================
+   MOBILE NAVBAR POJOKCINEMA
+========================================= */
+
+/* Tombol mobile disembunyikan di desktop */
+.mobile-actions {
+  display: none;
+}
+
+@media (max-width: 768px) {
+  .hdr {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+
+  .hdr .wrap {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    height: 60px;
+  }
+
+  /* LOGO */
+  .hdr .logo {
+    flex-shrink: 0;
+    font-size: 21px;
+    font-weight: 700;
+  }
+
+  /* Sembunyikan navigasi desktop */
+  .hdr .nav {
+    display: none;
+    position: absolute;
+    top: 60px;
+    right: 0;
+    width: 170px;
+    flex: none;
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: flex-start;
+    gap: 4px;
+    padding: 10px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--r);
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.3);
+  }
+
+  .hdr .nav.is-open {
+    display: flex;
+  }
+
+  .hdr .nav a {
+    display: block;
+    padding: 11px 12px;
+    font-size: 14px;
+    border-radius: 7px;
+  }
+
+  .hdr .nav a:hover,
+  .hdr .nav a.active {
+    background: var(--surface-2);
+    color: var(--amber);
+  }
+
+  /* SEARCH BAR — bentuk konsisten saat dibuka */
+  @media (max-width: 768px) {
+    .hdr .sbox {
+      position: absolute;
+      top: calc(100% + 8px);
+      left: 12px;
+      right: 12px;
+      width: auto;
+      max-width: none;
+      box-sizing: border-box;
+      transform: none;
+    }
+
+    .hdr .sbox.is-open {
+      display: block;
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+    }
+  }
+  .hdr .sbox {
+    display: block;
+    position: absolute;
+    top: 68px;
+    right: 0;
+    left: auto;
+    transform: none;
+    width: min(320px, calc(100vw - 24px));
+    min-width: 0;
+    max-width: calc(100vw - 24px);
+    height: 44px;
+    padding: 0 16px;
+    box-sizing: border-box;
+    font: inherit;
+    font-size: 14px;
+    line-height: normal;
+    color: var(--text);
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.3);
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transition:
+      opacity 0.18s ease,
+      visibility 0.18s ease,
+      border-color 0.18s ease,
+      box-shadow 0.18s ease;
+  }
+
+  .hdr .sbox:focus {
+    outline: none;
+    border-color: rgba(232, 163, 61, 0.65);
+    box-shadow:
+      0 0 0 3px rgba(232, 163, 61, 0.12),
+      0 12px 30px rgba(0, 0, 0, 0.3);
+  }
+
+  .hdr .sbox.is-open {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+  }
+
+  /* IKON SEARCH DAN HAMBURGER */
+  .mobile-actions {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    flex-shrink: 0;
+  }
+
+  .mobile-actions button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 36px;
+    padding: 0;
+    color: var(--text);
+    background: transparent;
+    border: 0;
+    cursor: pointer;
+  }
+
+  /* SEARCH ICON */
+  .mobile-search-btn svg {
+    width: 23px;
+    height: 23px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+  }
+
+  .mobile-actions button.active {
+    color: var(--amber);
+  }
+
+  /* HAMBURGER ICON */
+  .mobile-menu-btn {
+    flex-direction: column;
+    gap: 5px;
+  }
+
+  .mobile-menu-btn span {
+    display: block;
+    width: 22px;
+    height: 2px;
+    background: currentColor;
+    border-radius: 5px;
+    transition:
+      transform 0.2s ease,
+      opacity 0.2s ease;
+  }
+
+  .mobile-menu-btn.active span:first-child {
+    transform: translateY(7px) rotate(45deg);
+  }
+
+  .mobile-menu-btn.active span:nth-child(2) {
+    opacity: 0;
+  }
+
+  .mobile-menu-btn.active span:last-child {
+    transform: translateY(-7px) rotate(-45deg);
+  }
+}
+/* =========================================
+   MOBILE SEARCH PAGE SPACING
+========================================= */
+
+@media (max-width: 768px) {
+  main.search-page {
+    padding-top: 60px;
+  }
+}
+@media (max-width: 768px) {
+  .hdr .sbox {
+    position: absolute;
+
+    /* Posisi horizontal tepat di tengah */
+    left: 50%;
+    right: auto;
+    transform: translateX(-50%);
+
+    /* Ukuran */
+    width: calc(100vw - 32px);
+    max-width: 420px;
+    height: 44px;
+
+    box-sizing: border-box;
+    margin: 0;
+  }
+}
+.footer-content {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+}
+
+.footer-disclaimer {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--text-muted);
+}
+
+.footer-telegram {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+  color: var(--text-muted);
+  font-size: 13px;
+  text-decoration: none;
+  transition: color 0.2s ease;
+}
+
+.footer-telegram i {
+  font-size: 19px;
+}
+
+.footer-telegram:hover {
+  color: #229ed9;
+}
+
+@media (max-width: 600px) {
+  .footer-content {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 14px;
   }
 }

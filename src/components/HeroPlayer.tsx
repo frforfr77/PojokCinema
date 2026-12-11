@@ -5,11 +5,7 @@ function embedUrl(type: 'movie' | 'tv', id: number, season?: number, episode?: n
   return `${base}?primaryColor=c45454&secondaryColor=a2a2a2&iconColor=eefdec&poster=true&title=true&autoplay=true`;
 }
 
-/**
- * Menggantikan posisi hero banner (bukan overlay/teater terpisah).
- * Tinggi dikunci lewat .hero-player (lihat index.css): min(70vh,640px), pas untuk layar laptop,
- * tidak memenuhi seluruh layar dan tidak terlalu pendek.
- */
+
 export function HeroPlayer({
   type, id, season, episode, backdrop, title, active, onPlay, hint,
 }: {
