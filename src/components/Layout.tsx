@@ -7,6 +7,7 @@ import {
   useNavigate,
   useLocation,
 } from 'react-router-dom';
+
 import { useCountries, useGenres } from '../hooks/queries';
 import type { MediaType } from '../types/tmdb';
 
@@ -16,18 +17,23 @@ export function Layout() {
   const nav = useNavigate();
   const location = useLocation();
 
+  // UI states
   const [menuOpen, setMenuOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [searchText, setSearchText] = useState('');
   const [moreOpen, setMoreOpen] = useState(false);
   const [activeFilter, setActiveFilter] = useState<FilterMenu>(null);
+  const [scrolled, setScrolled] = useState(false);
+
   const [filterType, setFilterType] = useState<MediaType>(
     location.pathname.startsWith('/tv') ? 'tv' : 'movie'
   );
 
+  // Refs
   const searchRef = useRef<HTMLInputElement>(null);
   const moreRef = useRef<HTMLDivElement>(null);
 
+  // Data
   const movieGenres = useGenres('movie');
   const tvGenres = useGenres('tv');
   const countries = useCountries();
@@ -44,32 +50,58 @@ export function Layout() {
     (_, index) => new Date().getFullYear() - index
   );
 
+  // Navbar background on scroll
+  useEffect(() => {
+    const handleScroll = () => {
+      setScrolled(window.scrollY > 20);
+    };
+
+    handleScroll();
+
+    window.addEventListener('scroll', handleScroll, {
+      passive: true,
+    });
+
+    return () => {
+      window.removeEventListener('scroll', handleScroll);
+    };
+  }, []);
+
+  // Sync search query with URL
   useEffect(() => {
     const params = new URLSearchParams(location.search);
     setSearchText(params.get('q') ?? '');
   }, [location.search]);
 
+  // Sync filter type with current route
   useEffect(() => {
-    if (location.pathname === '/tv') setFilterType('tv');
-    else if (location.pathname === '/movies') setFilterType('movie');
+    if (location.pathname === '/tv') {
+      setFilterType('tv');
+    } else if (location.pathname === '/movies') {
+      setFilterType('movie');
+    }
   }, [location.pathname]);
 
+  // Close all navigation menus
   const closeMenus = () => {
     setMoreOpen(false);
     setActiveFilter(null);
     setMenuOpen(false);
   };
 
+  // Search handler
   const handleSearch = (value: string) => {
     const query = value.trim();
 
-    if (query) {
-      nav(`/search?q=${encodeURIComponent(query)}`);
-      setSearchOpen(false);
-      closeMenus();
-    }
+    if (!query) return;
+
+    nav(`/search?q=${encodeURIComponent(query)}`);
+
+    setSearchOpen(false);
+    closeMenus();
   };
 
+  // Close menus when route changes
   useEffect(() => {
     setSearchOpen(false);
     setMenuOpen(false);
@@ -77,17 +109,25 @@ export function Layout() {
     setActiveFilter(null);
   }, [location.pathname, location.search]);
 
+  // Automatically focus mobile search
   useEffect(() => {
-    if (searchOpen && !isSearchPage) {
-      requestAnimationFrame(() => searchRef.current?.focus());
-    }
+    if (!searchOpen || isSearchPage) return;
+
+    const frame = requestAnimationFrame(() => {
+      searchRef.current?.focus();
+    });
+
+    return () => cancelAnimationFrame(frame);
   }, [searchOpen, isSearchPage]);
 
+  // Close dropdowns when clicking outside
   useEffect(() => {
     if (!searchOpen && !moreOpen) return;
 
     const handleOutsideClick = (event: PointerEvent) => {
-      const target = event.target as HTMLElement;
+      const target = event.target;
+
+      if (!(target instanceof Element)) return;
 
       if (
         searchOpen &&
@@ -97,7 +137,11 @@ export function Layout() {
         setSearchOpen(false);
       }
 
-      if (moreOpen && moreRef.current && !moreRef.current.contains(target)) {
+      if (
+        moreOpen &&
+        moreRef.current &&
+        !moreRef.current.contains(target)
+      ) {
         setMoreOpen(false);
         setActiveFilter(null);
       }
@@ -110,6 +154,7 @@ export function Layout() {
     };
   }, [searchOpen, moreOpen]);
 
+  // Apply filter
   const goToFilter = (
     key: 'genre' | 'country' | 'year',
     value: string
@@ -120,17 +165,23 @@ export function Layout() {
       location.pathname === targetPath ? location.search : ''
     );
 
-    if (value) next.set(key, value);
-    else next.delete(key);
+    if (value) {
+      next.set(key, value);
+    } else {
+      next.delete(key);
+    }
 
     next.delete('page');
 
-    nav(`${targetPath}${next.toString() ? `?${next.toString()}` : ''}`);
+    nav(
+      `${targetPath}${next.toString() ? `?${next.toString()}` : ''}`
+    );
 
     closeMenus();
     setSearchOpen(false);
   };
 
+  // Clear all filters
   const clearFilters = () => {
     const targetPath = filterType === 'movie' ? '/movies' : '/tv';
 
@@ -143,23 +194,33 @@ export function Layout() {
     next.delete('year');
     next.delete('page');
 
-    nav(`${targetPath}${next.toString() ? `?${next.toString()}` : ''}`);
+    nav(
+      `${targetPath}${next.toString() ? `?${next.toString()}` : ''}`
+    );
 
     closeMenus();
   };
 
+  // Filter labels
   const selectedFilterLabel = (
     filter: Exclude<FilterMenu, null>
   ) => {
-    if (filter === 'genre') return 'Genre';
-    if (filter === 'country') return 'Negara';
-    return 'Tahun';
+    switch (filter) {
+      case 'genre':
+        return 'Genre';
+      case 'country':
+        return 'Negara';
+      case 'year':
+        return 'Tahun';
+    }
   };
 
   return (
     <>
-      <header className="hdr">
+      {/* HEADER */}
+      <header className={`hdr ${scrolled ? 'scrolled' : ''}`}>
         <div className="wrap">
+          {/* LOGO */}
           <Link
             to="/"
             className="logo"
@@ -172,6 +233,7 @@ export function Layout() {
             PojokFilm
           </Link>
 
+          {/* NAVIGATION */}
           <nav
             className={`nav ${menuOpen ? 'is-open' : ''}`}
             aria-label="Utama"
@@ -188,6 +250,7 @@ export function Layout() {
               Serial
             </NavLink>
 
+            {/* MORE MENU */}
             <div className="more-menu" ref={moreRef}>
               <button
                 type="button"
@@ -244,6 +307,7 @@ export function Layout() {
                   </div>
 
                   <div className="more-dropdown-body">
+                    {/* FILTER CATEGORIES */}
                     <div className="more-categories">
                       {(['genre', 'country', 'year'] as const).map(
                         (filter) => (
@@ -260,7 +324,9 @@ export function Layout() {
                               )
                             }
                           >
-                            <span>{selectedFilterLabel(filter)}</span>
+                            <span>
+                              {selectedFilterLabel(filter)}
+                            </span>
 
                             <svg
                               className="more-arrow-icon"
@@ -283,6 +349,7 @@ export function Layout() {
                       </button>
                     </div>
 
+                    {/* FILTER OPTIONS */}
                     {activeFilter && (
                       <div className="more-options">
                         <div className="more-options-title">
@@ -290,11 +357,14 @@ export function Layout() {
                         </div>
 
                         <div className="more-options-list">
+                          {/* GENRE */}
                           {activeFilter === 'genre' && (
                             <>
                               <button
                                 type="button"
-                                onClick={() => goToFilter('genre', '')}
+                                onClick={() =>
+                                  goToFilter('genre', '')
+                                }
                               >
                                 Semua genre
                               </button>
@@ -304,7 +374,10 @@ export function Layout() {
                                   type="button"
                                   key={genre.id}
                                   onClick={() =>
-                                    goToFilter('genre', String(genre.id))
+                                    goToFilter(
+                                      'genre',
+                                      String(genre.id)
+                                    )
                                   }
                                 >
                                   {genre.name}
@@ -321,11 +394,14 @@ export function Layout() {
                             </>
                           )}
 
+                          {/* COUNTRY */}
                           {activeFilter === 'country' && (
                             <>
                               <button
                                 type="button"
-                                onClick={() => goToFilter('country', '')}
+                                onClick={() =>
+                                  goToFilter('country', '')
+                                }
                               >
                                 Semua negara
                               </button>
@@ -353,11 +429,14 @@ export function Layout() {
                             </>
                           )}
 
+                          {/* YEAR */}
                           {activeFilter === 'year' && (
                             <>
                               <button
                                 type="button"
-                                onClick={() => goToFilter('year', '')}
+                                onClick={() =>
+                                  goToFilter('year', '')
+                                }
                               >
                                 Semua tahun
                               </button>
@@ -367,7 +446,10 @@ export function Layout() {
                                   type="button"
                                   key={year}
                                   onClick={() =>
-                                    goToFilter('year', String(year))
+                                    goToFilter(
+                                      'year',
+                                      String(year)
+                                    )
                                   }
                                 >
                                   {year}
@@ -384,6 +466,7 @@ export function Layout() {
             </div>
           </nav>
 
+          {/* SEARCH */}
           <input
             ref={searchRef}
             className={`sbox ${
@@ -393,18 +476,21 @@ export function Layout() {
             placeholder="Cari film atau serial"
             aria-label="Cari film atau serial"
             value={searchText}
-            onChange={(e) => setSearchText(e.target.value)}
-            onKeyDown={(e) => {
-              if (e.key === 'Enter') {
-                handleSearch(e.currentTarget.value);
+            onChange={(event) =>
+              setSearchText(event.target.value)
+            }
+            onKeyDown={(event) => {
+              if (event.key === 'Enter') {
+                handleSearch(event.currentTarget.value);
               }
 
-              if (e.key === 'Escape') {
+              if (event.key === 'Escape') {
                 setSearchOpen(false);
               }
             }}
           />
 
+          {/* MOBILE ACTIONS */}
           <div className="mobile-actions">
             {!isSearchPage && (
               <button
@@ -413,7 +499,9 @@ export function Layout() {
                   searchOpen ? 'active' : ''
                 }`}
                 aria-label={
-                  searchOpen ? 'Tutup pencarian' : 'Buka pencarian'
+                  searchOpen
+                    ? 'Tutup pencarian'
+                    : 'Buka pencarian'
                 }
                 aria-expanded={searchOpen}
                 onClick={() => {
@@ -435,7 +523,9 @@ export function Layout() {
               className={`mobile-menu-btn ${
                 menuOpen ? 'active' : ''
               }`}
-              aria-label={menuOpen ? 'Tutup menu' : 'Buka menu'}
+              aria-label={
+                menuOpen ? 'Tutup menu' : 'Buka menu'
+              }
               aria-expanded={menuOpen}
               onClick={() => {
                 setMenuOpen((prev) => !prev);
@@ -452,15 +542,18 @@ export function Layout() {
         </div>
       </header>
 
+      {/* PAGE CONTENT */}
       <main className={isSearchPage ? 'search-page' : ''}>
         <Outlet />
       </main>
 
+      {/* FOOTER */}
       <footer className="foot">
         <div className="wrap footer-content">
           <p className="footer-disclaimer">
-            PojokCinema tidak menyimpan atau mengunggah file film di server kami.
-            Konten berasal dari berbagai sumber pihak ketiga di internet.
+            PojokCinema tidak menyimpan atau mengunggah file film di
+            server kami. Konten berasal dari berbagai sumber pihak
+            ketiga di internet.
           </p>
 
           <a
@@ -469,7 +562,7 @@ export function Layout() {
             rel="noopener noreferrer"
             className="footer-telegram"
           >
-            <i className="fa-brands fa-telegram"></i>
+            <i className="fa-brands fa-telegram" />
             <span>Telegram</span>
           </a>
         </div>

@@ -11,6 +11,13 @@ export const useCountries = () =>
 export const useTrending = (type: MediaType, window: TimeWindow, page = 1) =>
   useQuery({ queryKey: ['trending', type, window, page], queryFn: () => trendingService.get(type, window, page), placeholderData: keepPreviousData });
 
+export const usePopularIndonesia = () =>
+  useQuery({
+    queryKey: ['popular', 'indonesia'],
+    queryFn: () => discoverService.popularInIndonesia(),
+    placeholderData: keepPreviousData,
+  });
+
 export const useDiscover = (type: MediaType, filters: DiscoverFilters, sort: SortKey, page: number) =>
   useQuery({
     queryKey: ['discover', type, filters, sort, page],

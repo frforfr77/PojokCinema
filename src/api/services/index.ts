@@ -17,6 +17,18 @@ export const discoverService = {
   countries: async () =>
     (await tmdb.get<Country[]>('/configuration/countries', { params: { language: 'id-ID' } })).data,
 
+  // GET /discover/movie — populer dengan konteks region Indonesia
+  popularInIndonesia: async () =>
+    (await tmdb.get<Paginated<MediaSummary>>('/discover/movie', {
+      params: {
+        language: 'id-ID',
+        region: 'ID',
+        sort_by: 'popularity.desc',
+        include_adult: false,
+        page: 1,
+      },
+    })).data,
+
   // GET /discover/{movie|tv}
   browse: async (type: MediaType, filters: DiscoverFilters, sort: SortKey, page: number) => {
     const sortBy = toSortBy(type, sort);
