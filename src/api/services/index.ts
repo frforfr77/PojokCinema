@@ -1,7 +1,7 @@
 import { tmdb } from '../client';
 import { toSortBy } from '../../lib/constants';
 import type {
-  Credits, Genre, MediaType, MovieDetail, Paginated, MediaSummary, PersonCombinedCredits,
+  Country, Credits, DiscoverFilters, Genre, MediaType, MovieDetail, Paginated, MediaSummary, PersonCombinedCredits,
   PersonDetail, SeasonDetail, SortKey, TimeWindow, TvDetail,
 } from '../../types/tmdb';
 
@@ -13,18 +13,31 @@ export const genreService = {
 };
 
 export const discoverService = {
-  // GET /discover/{movie|tv} — meniru filter vote_count/tanggal dari Fetcher.js asli
-  browse: async (type: MediaType, genreId: number | null, sort: SortKey, page: number) => {
+  // Daftar negara yang didukung TMDB
+  countries: async () =>
+    (await tmdb.get<Country[]>('/configuration/countries', { params: { language: 'id-ID' } })).data,
+
+  // GET /discover/{movie|tv}
+  browse: async (type: MediaType, filters: DiscoverFilters, sort: SortKey, page: number) => {
     const sortBy = toSortBy(type, sort);
     const params: Record<string, string | number | boolean> = {
       page, sort_by: sortBy, include_adult: false,
     };
-    if (genreId) params.with_genres = genreId;
+
+    if (filters.genreId) params.with_genres = filters.genreId;
+    if (filters.country) params.with_origin_country = filters.country;
+
+    if (filters.year) {
+      params[type === 'movie' ? 'primary_release_year' : 'first_air_date_year'] = filters.year;
+    }
+
     if (sortBy.startsWith('vote_average')) params['vote_count.gte'] = 300;
     else if (sortBy !== 'popularity.desc') params['vote_count.gte'] = 50;
+
     if (sortBy.endsWith('.desc') && sortBy.includes('date')) {
       params[type === 'movie' ? 'primary_release_date.lte' : 'first_air_date.lte'] = today();
     }
+
     const res = await tmdb.get<Paginated<MediaSummary>>(`/discover/${type}`, { params });
     return res.data;
   },
