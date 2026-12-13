@@ -1,9 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
 import {
+  Link,
   NavLink,
   Outlet,
   useNavigate,
-  Link,
   useLocation,
 } from 'react-router-dom';
 import { useCountries, useGenres } from '../hooks/queries';
@@ -153,7 +153,7 @@ export function Layout() {
               setSearchOpen(false);
             }}
           >
-            PojokCinema
+            PojokFilm
           </Link>
 
           <nav
