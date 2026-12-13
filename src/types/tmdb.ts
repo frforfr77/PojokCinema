@@ -7,14 +7,26 @@ export interface TmdbErrorBody { status_code: number; status_message: string; su
 
 export interface Genre { id: number; name: string }
 
+export interface Country {
+  iso_3166_1: string;
+  english_name: string;
+  native_name: string;
+}
+
+export interface DiscoverFilters {
+  genreId: number | null;
+  country: string | null;
+  year: number | null;
+}
+
 /** Item ringkas dari discover/trending/search/recommendations. */
 export interface MediaSummary {
   id: number;
   media_type?: MediaType;
-  title?: string;        // movie
-  name?: string;         // tv
-  release_date?: string; // movie
-  first_air_date?: string; // tv
+  title?: string;
+  name?: string;
+  release_date?: string;
+  first_air_date?: string;
   poster_path: string | null;
   backdrop_path: string | null;
   overview: string;
