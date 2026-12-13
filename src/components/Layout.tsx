@@ -1,3 +1,4 @@
+
 import { useEffect, useRef, useState } from 'react';
 import {
   Link,
@@ -32,9 +33,11 @@ export function Layout() {
   const countries = useCountries();
 
   const isSearchPage = location.pathname === '/search';
-  const genres = filterType === 'movie'
-    ? movieGenres.data ?? []
-    : tvGenres.data ?? [];
+
+  const genres =
+    filterType === 'movie'
+      ? movieGenres.data ?? []
+      : tvGenres.data ?? [];
 
   const years = Array.from(
     { length: new Date().getFullYear() - 1870 + 1 },
@@ -101,11 +104,18 @@ export function Layout() {
     };
 
     document.addEventListener('pointerdown', handleOutsideClick);
-    return () => document.removeEventListener('pointerdown', handleOutsideClick);
+
+    return () => {
+      document.removeEventListener('pointerdown', handleOutsideClick);
+    };
   }, [searchOpen, moreOpen]);
 
-  const goToFilter = (key: 'genre' | 'country' | 'year', value: string) => {
+  const goToFilter = (
+    key: 'genre' | 'country' | 'year',
+    value: string
+  ) => {
     const targetPath = filterType === 'movie' ? '/movies' : '/tv';
+
     const next = new URLSearchParams(
       location.pathname === targetPath ? location.search : ''
     );
@@ -114,13 +124,16 @@ export function Layout() {
     else next.delete(key);
 
     next.delete('page');
+
     nav(`${targetPath}${next.toString() ? `?${next.toString()}` : ''}`);
+
     closeMenus();
     setSearchOpen(false);
   };
 
   const clearFilters = () => {
     const targetPath = filterType === 'movie' ? '/movies' : '/tv';
+
     const next = new URLSearchParams(
       location.pathname === targetPath ? location.search : ''
     );
@@ -131,10 +144,13 @@ export function Layout() {
     next.delete('page');
 
     nav(`${targetPath}${next.toString() ? `?${next.toString()}` : ''}`);
+
     closeMenus();
   };
 
-  const selectedFilterLabel = (filter: Exclude<FilterMenu, null>) => {
+  const selectedFilterLabel = (
+    filter: Exclude<FilterMenu, null>
+  ) => {
     if (filter === 'genre') return 'Genre';
     if (filter === 'country') return 'Negara';
     return 'Tahun';
@@ -183,14 +199,26 @@ export function Layout() {
                 }}
               >
                 Lainnya
-                <span className="more-chevron" aria-hidden="true">⌄</span>
+
+                <svg
+                  className="more-chevron-icon"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  aria-hidden="true"
+                >
+                  <path d="m6 9 6 6 6-6" />
+                </svg>
               </button>
 
               {moreOpen && (
                 <div className="more-dropdown">
                   <div className="more-dropdown-head">
                     <span>Jelajahi</span>
-                    <div className="more-type-switch" aria-label="Jenis konten">
+
+                    <div
+                      className="more-type-switch"
+                      aria-label="Jenis konten"
+                    >
                       <button
                         type="button"
                         aria-pressed={filterType === 'movie'}
@@ -201,6 +229,7 @@ export function Layout() {
                       >
                         Film
                       </button>
+
                       <button
                         type="button"
                         aria-pressed={filterType === 'tv'}
@@ -216,22 +245,35 @@ export function Layout() {
 
                   <div className="more-dropdown-body">
                     <div className="more-categories">
-                      {(['genre', 'country', 'year'] as const).map((filter) => (
-                        <button
-                          type="button"
-                          key={filter}
-                          className={activeFilter === filter ? 'selected' : ''}
-                          aria-expanded={activeFilter === filter}
-                          onClick={() =>
-                            setActiveFilter((current) =>
-                              current === filter ? null : filter
-                            )
-                          }
-                        >
-                          <span>{selectedFilterLabel(filter)}</span>
-                          <span aria-hidden="true">›</span>
-                        </button>
-                      ))}
+                      {(['genre', 'country', 'year'] as const).map(
+                        (filter) => (
+                          <button
+                            type="button"
+                            key={filter}
+                            className={
+                              activeFilter === filter ? 'selected' : ''
+                            }
+                            aria-expanded={activeFilter === filter}
+                            onClick={() =>
+                              setActiveFilter((current) =>
+                                current === filter ? null : filter
+                              )
+                            }
+                          >
+                            <span>{selectedFilterLabel(filter)}</span>
+
+                            <svg
+                              className="more-arrow-icon"
+                              viewBox="0 0 24 24"
+                              fill="none"
+                              aria-hidden="true"
+                            >
+                              <path d="m9 18 6-6-6-6" />
+                            </svg>
+                          </button>
+                        )
+                      )}
+
                       <button
                         type="button"
                         className="more-clear"
@@ -250,54 +292,83 @@ export function Layout() {
                         <div className="more-options-list">
                           {activeFilter === 'genre' && (
                             <>
-                              <button type="button" onClick={() => goToFilter('genre', '')}>
+                              <button
+                                type="button"
+                                onClick={() => goToFilter('genre', '')}
+                              >
                                 Semua genre
                               </button>
+
                               {genres.map((genre) => (
                                 <button
                                   type="button"
                                   key={genre.id}
-                                  onClick={() => goToFilter('genre', String(genre.id))}
+                                  onClick={() =>
+                                    goToFilter('genre', String(genre.id))
+                                  }
                                 >
                                   {genre.name}
                                 </button>
                               ))}
-                              {(filterType === 'movie' ? movieGenres.isPending : tvGenres.isPending) && (
-                                <span className="more-loading">Memuat genre...</span>
+
+                              {(filterType === 'movie'
+                                ? movieGenres.isPending
+                                : tvGenres.isPending) && (
+                                <span className="more-loading">
+                                  Memuat genre...
+                                </span>
                               )}
                             </>
                           )}
 
                           {activeFilter === 'country' && (
                             <>
-                              <button type="button" onClick={() => goToFilter('country', '')}>
+                              <button
+                                type="button"
+                                onClick={() => goToFilter('country', '')}
+                              >
                                 Semua negara
                               </button>
+
                               {countries.data?.map((country) => (
                                 <button
                                   type="button"
                                   key={country.iso_3166_1}
-                                  onClick={() => goToFilter('country', country.iso_3166_1)}
+                                  onClick={() =>
+                                    goToFilter(
+                                      'country',
+                                      country.iso_3166_1
+                                    )
+                                  }
                                 >
                                   {country.english_name}
                                 </button>
                               ))}
+
                               {countries.isPending && (
-                                <span className="more-loading">Memuat negara...</span>
+                                <span className="more-loading">
+                                  Memuat negara...
+                                </span>
                               )}
                             </>
                           )}
 
                           {activeFilter === 'year' && (
                             <>
-                              <button type="button" onClick={() => goToFilter('year', '')}>
+                              <button
+                                type="button"
+                                onClick={() => goToFilter('year', '')}
+                              >
                                 Semua tahun
                               </button>
+
                               {years.map((year) => (
                                 <button
                                   type="button"
                                   key={year}
-                                  onClick={() => goToFilter('year', String(year))}
+                                  onClick={() =>
+                                    goToFilter('year', String(year))
+                                  }
                                 >
                                   {year}
                                 </button>
@@ -315,15 +386,22 @@ export function Layout() {
 
           <input
             ref={searchRef}
-            className={`sbox ${searchOpen || isSearchPage ? 'is-open' : ''}`}
+            className={`sbox ${
+              searchOpen || isSearchPage ? 'is-open' : ''
+            }`}
             type="search"
             placeholder="Cari film atau serial"
             aria-label="Cari film atau serial"
             value={searchText}
             onChange={(e) => setSearchText(e.target.value)}
             onKeyDown={(e) => {
-              if (e.key === 'Enter') handleSearch(e.currentTarget.value);
-              if (e.key === 'Escape') setSearchOpen(false);
+              if (e.key === 'Enter') {
+                handleSearch(e.currentTarget.value);
+              }
+
+              if (e.key === 'Escape') {
+                setSearchOpen(false);
+              }
             }}
           />
 
@@ -331,8 +409,12 @@ export function Layout() {
             {!isSearchPage && (
               <button
                 type="button"
-                className={`mobile-search-btn ${searchOpen ? 'active' : ''}`}
-                aria-label={searchOpen ? 'Tutup pencarian' : 'Buka pencarian'}
+                className={`mobile-search-btn ${
+                  searchOpen ? 'active' : ''
+                }`}
+                aria-label={
+                  searchOpen ? 'Tutup pencarian' : 'Buka pencarian'
+                }
                 aria-expanded={searchOpen}
                 onClick={() => {
                   setMenuOpen(false);
@@ -350,7 +432,9 @@ export function Layout() {
 
             <button
               type="button"
-              className={`mobile-menu-btn ${menuOpen ? 'active' : ''}`}
+              className={`mobile-menu-btn ${
+                menuOpen ? 'active' : ''
+              }`}
               aria-label={menuOpen ? 'Tutup menu' : 'Buka menu'}
               aria-expanded={menuOpen}
               onClick={() => {

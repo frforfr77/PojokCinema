@@ -1891,7 +1891,6 @@ select.chip {
   }
 }
 
-
 /* =========================================
    NAVBAR FILTER MENU — LAINNYA
 ========================================= */
@@ -2011,7 +2010,9 @@ select.chip {
   font: inherit;
   font-size: 13px;
   cursor: pointer;
-  transition: background 0.15s ease, color 0.15s ease;
+  transition:
+    background 0.15s ease,
+    color 0.15s ease;
 }
 
 .more-categories > button:hover,
@@ -2129,4 +2130,31 @@ select.chip {
   .more-options-list {
     max-height: 220px;
   }
+}
+
+/* Dropdown arrow icons */
+.more-chevron-icon {
+  width: 15px;
+  height: 15px;
+  flex-shrink: 0;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: transform 0.25s ease;
+}
+
+.more-trigger.active .more-chevron-icon {
+  transform: rotate(180deg);
+}
+
+.more-arrow-icon {
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: transform 0.2s ease;
 }

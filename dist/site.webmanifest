@@ -1,0 +1,22 @@
+
+{
+  "name": "PojokFilm",
+  "short_name": "PojokFilm",
+  "description": "Jelajahi informasi film dan serial di PojokFilm.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0d1016",
+  "theme_color": "#0d1016",
+  "icons": [
+    {
+      "src": "/android-chrome-192x192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/android-chrome-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
