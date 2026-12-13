@@ -1890,3 +1890,243 @@ select.chip {
     gap: 14px;
   }
 }
+
+
+/* =========================================
+   NAVBAR FILTER MENU — LAINNYA
+========================================= */
+
+.more-menu {
+  position: relative;
+  display: flex;
+  align-items: center;
+  flex: 0 0 auto;
+}
+
+.more-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 13px;
+  border: 0;
+  border-radius: 99px;
+  background: transparent;
+  color: rgba(255, 255, 255, 0.7);
+  font: inherit;
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+
+.more-trigger:hover,
+.more-trigger.active {
+  color: #fff;
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.more-chevron {
+  font-size: 15px;
+  line-height: 1;
+  transition: transform 0.2s ease;
+}
+
+.more-trigger.active .more-chevron {
+  transform: rotate(180deg);
+}
+
+.more-dropdown {
+  position: absolute;
+  top: calc(100% + 12px);
+  left: 0;
+  z-index: 120;
+  width: 224px;
+  padding: 10px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: rgba(22, 26, 34, 0.98);
+  box-shadow: 0 16px 38px rgba(0, 0, 0, 0.38);
+  color: var(--text);
+}
+
+.more-dropdown-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 4px 4px 10px;
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.more-type-switch {
+  display: inline-flex;
+  gap: 2px;
+  padding: 3px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--bg);
+}
+
+.more-type-switch button {
+  padding: 4px 7px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--muted);
+  font: inherit;
+  font-size: 11px;
+  cursor: pointer;
+}
+
+.more-type-switch button[aria-pressed="true"] {
+  background: var(--curtain);
+  color: #fff;
+}
+
+.more-dropdown-body {
+  position: relative;
+}
+
+.more-categories {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.more-categories > button,
+.more-options-list > button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  min-height: 38px;
+  padding: 8px 10px;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--text);
+  text-align: left;
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.more-categories > button:hover,
+.more-categories > button.selected,
+.more-options-list > button:hover {
+  background: var(--surface-2);
+  color: var(--amber);
+}
+
+.more-categories > .more-clear {
+  justify-content: flex-start;
+  margin-top: 5px;
+  border-top: 1px solid var(--line);
+  border-radius: 0 0 7px 7px;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.more-options {
+  position: absolute;
+  top: 0;
+  left: calc(100% + 8px);
+  width: 220px;
+  padding: 10px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: rgba(22, 26, 34, 0.98);
+  box-shadow: 0 16px 38px rgba(0, 0, 0, 0.38);
+}
+
+.more-options-title {
+  padding: 3px 8px 9px;
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.more-options-list {
+  display: flex;
+  flex-direction: column;
+  max-height: 300px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--line) transparent;
+}
+
+.more-options-list > button {
+  flex: 0 0 auto;
+  justify-content: flex-start;
+  min-height: 35px;
+}
+
+.more-loading {
+  display: block;
+  padding: 10px;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+@media (max-width: 768px) {
+  .hdr .nav {
+    width: min(350px, calc(100vw - 24px));
+    max-height: calc(100vh - 80px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+
+  .hdr .nav .more-menu {
+    display: block;
+    width: 100%;
+  }
+
+  .hdr .nav .more-trigger {
+    display: flex;
+    justify-content: space-between;
+    width: 100%;
+    min-height: 42px;
+    padding: 11px 12px;
+    border-radius: 7px;
+    text-align: left;
+    font-size: 14px;
+  }
+
+  .hdr .nav .more-dropdown {
+    position: static;
+    width: 100%;
+    margin: 3px 0 5px;
+    padding: 9px;
+    border-radius: 9px;
+    box-shadow: none;
+    background: rgba(0, 0, 0, 0.16);
+  }
+
+  .more-dropdown-head {
+    padding-bottom: 9px;
+  }
+
+  .more-dropdown-body {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+  }
+
+  .more-options {
+    position: static;
+    width: 100%;
+    padding: 8px;
+    box-shadow: none;
+    background: rgba(0, 0, 0, 0.18);
+  }
+
+  .more-options-list {
+    max-height: 220px;
+  }
+}
