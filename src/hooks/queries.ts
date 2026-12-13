@@ -1,15 +1,22 @@
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { discoverService, genreService, movieService, personService, searchService, trendingService, tvService } from '../api/services';
-import type { MediaType, SortKey, TimeWindow } from '../types/tmdb';
+import type { DiscoverFilters, MediaType, SortKey, TimeWindow } from '../types/tmdb';
 
 export const useGenres = (type: MediaType) =>
   useQuery({ queryKey: ['genres', type], queryFn: () => genreService.list(type), staleTime: 24 * 3_600_000 });
 
+export const useCountries = () =>
+  useQuery({ queryKey: ['countries'], queryFn: () => discoverService.countries(), staleTime: 7 * 24 * 3_600_000 });
+
 export const useTrending = (type: MediaType, window: TimeWindow, page = 1) =>
   useQuery({ queryKey: ['trending', type, window, page], queryFn: () => trendingService.get(type, window, page), placeholderData: keepPreviousData });
 
-export const useDiscover = (type: MediaType, genreId: number | null, sort: SortKey, page: number) =>
-  useQuery({ queryKey: ['discover', type, genreId, sort, page], queryFn: () => discoverService.browse(type, genreId, sort, page), placeholderData: keepPreviousData });
+export const useDiscover = (type: MediaType, filters: DiscoverFilters, sort: SortKey, page: number) =>
+  useQuery({
+    queryKey: ['discover', type, filters, sort, page],
+    queryFn: () => discoverService.browse(type, filters, sort, page),
+    placeholderData: keepPreviousData,
+  });
 
 export const useSearch = (query: string, page: number) =>
   useQuery({ queryKey: ['search', query, page], queryFn: () => searchService.multi(query, page), enabled: query.trim().length >= 2, placeholderData: keepPreviousData });
