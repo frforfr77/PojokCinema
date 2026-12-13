@@ -1,4 +1,3 @@
-
 import { useEffect, useRef, useState } from 'react';
 import {
   NavLink,
@@ -7,6 +6,10 @@ import {
   Link,
   useLocation,
 } from 'react-router-dom';
+import { useCountries, useGenres } from '../hooks/queries';
+import type { MediaType } from '../types/tmdb';
+
+type FilterMenu = 'genre' | 'country' | 'year' | null;
 
 export function Layout() {
   const nav = useNavigate();
@@ -15,150 +18,327 @@ export function Layout() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [searchText, setSearchText] = useState('');
+  const [moreOpen, setMoreOpen] = useState(false);
+  const [activeFilter, setActiveFilter] = useState<FilterMenu>(null);
+  const [filterType, setFilterType] = useState<MediaType>(
+    location.pathname.startsWith('/tv') ? 'tv' : 'movie'
+  );
 
   const searchRef = useRef<HTMLInputElement>(null);
+  const moreRef = useRef<HTMLDivElement>(null);
 
-  // Deteksi halaman pencarian
+  const movieGenres = useGenres('movie');
+  const tvGenres = useGenres('tv');
+  const countries = useCountries();
+
   const isSearchPage = location.pathname === '/search';
+  const isBrowsePage =
+    location.pathname === '/movies' || location.pathname === '/tv';
 
-  // Sinkronisasi kata kunci dengan URL
+  const genres = filterType === 'movie'
+    ? movieGenres.data ?? []
+    : tvGenres.data ?? [];
+
+  const years = Array.from(
+    { length: new Date().getFullYear() - 1870 + 1 },
+    (_, index) => new Date().getFullYear() - index
+  );
+
   useEffect(() => {
     const params = new URLSearchParams(location.search);
     setSearchText(params.get('q') ?? '');
   }, [location.search]);
 
-  // Fungsi pencarian
+  useEffect(() => {
+    if (location.pathname === '/tv') setFilterType('tv');
+    else if (location.pathname === '/movies') setFilterType('movie');
+  }, [location.pathname]);
+
+  const closeMenus = () => {
+    setMoreOpen(false);
+    setActiveFilter(null);
+    setMenuOpen(false);
+  };
+
   const handleSearch = (value: string) => {
     const query = value.trim();
 
     if (query) {
       nav(`/search?q=${encodeURIComponent(query)}`);
       setSearchOpen(false);
-      setMenuOpen(false);
+      closeMenus();
     }
   };
 
-  // Tutup menu ketika berpindah halaman
   useEffect(() => {
     setSearchOpen(false);
-    setMenuOpen(false);
+    closeMenus();
   }, [location.pathname, location.search]);
 
-  // Fokus otomatis ke kolom pencarian
   useEffect(() => {
     if (searchOpen && !isSearchPage) {
-      requestAnimationFrame(() => {
-        searchRef.current?.focus();
-      });
+      requestAnimationFrame(() => searchRef.current?.focus());
     }
   }, [searchOpen, isSearchPage]);
 
-  // Tutup pencarian ketika klik di luar
   useEffect(() => {
-    if (!searchOpen) return;
+    if (!searchOpen && !moreOpen) return;
 
     const handleOutsideClick = (event: PointerEvent) => {
       const target = event.target as HTMLElement;
 
       if (
+        searchOpen &&
         !target.closest('.sbox') &&
         !target.closest('.mobile-search-btn')
       ) {
         setSearchOpen(false);
       }
+
+      if (moreOpen && moreRef.current && !moreRef.current.contains(target)) {
+        setMoreOpen(false);
+        setActiveFilter(null);
+      }
     };
 
     document.addEventListener('pointerdown', handleOutsideClick);
+    return () => document.removeEventListener('pointerdown', handleOutsideClick);
+  }, [searchOpen, moreOpen]);
 
-    return () => {
-      document.removeEventListener('pointerdown', handleOutsideClick);
-    };
-  }, [searchOpen]);
+  const goToFilter = (key: 'genre' | 'country' | 'year', value: string) => {
+    const targetPath = filterType === 'movie' ? '/movies' : '/tv';
+    const next = new URLSearchParams(
+      location.pathname === targetPath ? location.search : ''
+    );
+
+    if (value) next.set(key, value);
+    else next.delete(key);
+
+    next.delete('page');
+    nav(`${targetPath}${next.toString() ? `?${next.toString()}` : ''}`);
+    closeMenus();
+    setSearchOpen(false);
+  };
+
+  const clearFilters = () => {
+    const targetPath = filterType === 'movie' ? '/movies' : '/tv';
+    const next = new URLSearchParams(
+      location.pathname === targetPath ? location.search : ''
+    );
+
+    next.delete('genre');
+    next.delete('country');
+    next.delete('year');
+    next.delete('page');
+
+    nav(`${targetPath}${next.toString() ? `?${next.toString()}` : ''}`);
+    closeMenus();
+  };
+
+  const selectedFilterLabel = (filter: Exclude<FilterMenu, null>) => {
+    if (filter === 'genre') return 'Genre';
+    if (filter === 'country') return 'Negara';
+    return 'Tahun';
+  };
 
   return (
     <>
       <header className="hdr">
         <div className="wrap">
-
-          {/* LOGO */}
           <Link
             to="/"
             className="logo"
             aria-label="Kembali ke beranda"
             onClick={() => {
-              setMenuOpen(false);
+              closeMenus();
               setSearchOpen(false);
             }}
           >
             PojokCinema
           </Link>
 
-          {/* NAVIGASI DESKTOP DAN MENU MOBILE */}
           <nav
             className={`nav ${menuOpen ? 'is-open' : ''}`}
             aria-label="Utama"
           >
-            <NavLink
-              to="/"
-              end
-              onClick={() => setMenuOpen(false)}
-            >
+            <NavLink to="/" end onClick={closeMenus}>
               Beranda
             </NavLink>
 
-            <NavLink
-              to="/movies"
-              onClick={() => setMenuOpen(false)}
-            >
+            <NavLink to="/movies" onClick={closeMenus}>
               Film
             </NavLink>
 
-            <NavLink
-              to="/tv"
-              onClick={() => setMenuOpen(false)}
-            >
+            <NavLink to="/tv" onClick={closeMenus}>
               Serial
             </NavLink>
+
+            <div className="more-menu" ref={moreRef}>
+              <button
+                type="button"
+                className={`more-trigger ${moreOpen ? 'active' : ''}`}
+                aria-expanded={moreOpen}
+                onClick={() => {
+                  setMoreOpen((open) => !open);
+                  setActiveFilter(null);
+                }}
+              >
+                Lainnya
+                <span className="more-chevron" aria-hidden="true">⌄</span>
+              </button>
+
+              {moreOpen && (
+                <div className="more-dropdown">
+                  <div className="more-dropdown-head">
+                    <span>Jelajahi</span>
+                    <div className="more-type-switch" aria-label="Jenis konten">
+                      <button
+                        type="button"
+                        aria-pressed={filterType === 'movie'}
+                        onClick={() => {
+                          setFilterType('movie');
+                          setActiveFilter(null);
+                        }}
+                      >
+                        Film
+                      </button>
+                      <button
+                        type="button"
+                        aria-pressed={filterType === 'tv'}
+                        onClick={() => {
+                          setFilterType('tv');
+                          setActiveFilter(null);
+                        }}
+                      >
+                        Serial
+                      </button>
+                    </div>
+                  </div>
+
+                  <div className="more-dropdown-body">
+                    <div className="more-categories">
+                      {(['genre', 'country', 'year'] as const).map((filter) => (
+                        <button
+                          type="button"
+                          key={filter}
+                          className={activeFilter === filter ? 'selected' : ''}
+                          aria-expanded={activeFilter === filter}
+                          onClick={() =>
+                            setActiveFilter((current) =>
+                              current === filter ? null : filter
+                            )
+                          }
+                        >
+                          <span>{selectedFilterLabel(filter)}</span>
+                          <span aria-hidden="true">›</span>
+                        </button>
+                      ))}
+                      <button
+                        type="button"
+                        className="more-clear"
+                        onClick={clearFilters}
+                      >
+                        Hapus semua filter
+                      </button>
+                    </div>
+
+                    {activeFilter && (
+                      <div className="more-options">
+                        <div className="more-options-title">
+                          {selectedFilterLabel(activeFilter)}
+                        </div>
+
+                        <div className="more-options-list">
+                          {activeFilter === 'genre' && (
+                            <>
+                              <button type="button" onClick={() => goToFilter('genre', '')}>
+                                Semua genre
+                              </button>
+                              {genres.map((genre) => (
+                                <button
+                                  type="button"
+                                  key={genre.id}
+                                  onClick={() => goToFilter('genre', String(genre.id))}
+                                >
+                                  {genre.name}
+                                </button>
+                              ))}
+                              {(filterType === 'movie' ? movieGenres.isPending : tvGenres.isPending) && (
+                                <span className="more-loading">Memuat genre...</span>
+                              )}
+                            </>
+                          )}
+
+                          {activeFilter === 'country' && (
+                            <>
+                              <button type="button" onClick={() => goToFilter('country', '')}>
+                                Semua negara
+                              </button>
+                              {countries.data?.map((country) => (
+                                <button
+                                  type="button"
+                                  key={country.iso_3166_1}
+                                  onClick={() => goToFilter('country', country.iso_3166_1)}
+                                >
+                                  {country.english_name}
+                                </button>
+                              ))}
+                              {countries.isPending && (
+                                <span className="more-loading">Memuat negara...</span>
+                              )}
+                            </>
+                          )}
+
+                          {activeFilter === 'year' && (
+                            <>
+                              <button type="button" onClick={() => goToFilter('year', '')}>
+                                Semua tahun
+                              </button>
+                              {years.map((year) => (
+                                <button
+                                  type="button"
+                                  key={year}
+                                  onClick={() => goToFilter('year', String(year))}
+                                >
+                                  {year}
+                                </button>
+                              ))}
+                            </>
+                          )}
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                </div>
+              )}
+            </div>
           </nav>
 
-          {/* SEARCH BAR */}
           <input
             ref={searchRef}
-            className={`sbox ${
-              searchOpen || isSearchPage ? 'is-open' : ''
-            }`}
+            className={`sbox ${searchOpen || isSearchPage ? 'is-open' : ''}`}
             type="search"
             placeholder="Cari film atau serial"
             aria-label="Cari film atau serial"
             value={searchText}
             onChange={(e) => setSearchText(e.target.value)}
             onKeyDown={(e) => {
-              if (e.key === 'Enter') {
-                handleSearch(e.currentTarget.value);
-              }
-
-              if (e.key === 'Escape') {
-                setSearchOpen(false);
-              }
+              if (e.key === 'Enter') handleSearch(e.currentTarget.value);
+              if (e.key === 'Escape') setSearchOpen(false);
             }}
           />
 
-          {/* TOMBOL AKSI MOBILE */}
           <div className="mobile-actions">
-
-            {/* TOMBOL SEARCH */}
             {!isSearchPage && (
               <button
                 type="button"
-                className={`mobile-search-btn ${
-                  searchOpen ? 'active' : ''
-                }`}
-                aria-label={
-                  searchOpen ? 'Tutup pencarian' : 'Buka pencarian'
-                }
+                className={`mobile-search-btn ${searchOpen ? 'active' : ''}`}
+                aria-label={searchOpen ? 'Tutup pencarian' : 'Buka pencarian'}
                 aria-expanded={searchOpen}
                 onClick={() => {
                   setMenuOpen(false);
+                  setMoreOpen(false);
+                  setActiveFilter(null);
                   setSearchOpen((prev) => !prev);
                 }}
               >
@@ -169,18 +349,15 @@ export function Layout() {
               </button>
             )}
 
-            {/* TOMBOL HAMBURGER */}
             <button
               type="button"
-              className={`mobile-menu-btn ${
-                menuOpen ? 'active' : ''
-              }`}
-              aria-label={
-                menuOpen ? 'Tutup menu' : 'Buka menu'
-              }
+              className={`mobile-menu-btn ${menuOpen ? 'active' : ''}`}
+              aria-label={menuOpen ? 'Tutup menu' : 'Buka menu'}
               aria-expanded={menuOpen}
               onClick={() => {
                 setMenuOpen((prev) => !prev);
+                setMoreOpen(false);
+                setActiveFilter(null);
                 setSearchOpen(false);
               }}
             >
@@ -188,37 +365,32 @@ export function Layout() {
               <span />
               <span />
             </button>
-
           </div>
         </div>
       </header>
 
-      {/* KONTEN HALAMAN */}
       <main className={isSearchPage ? 'search-page' : ''}>
         <Outlet />
       </main>
 
-     {/* FOOTER */}
-{/* FOOTER */}
-{/* FOOTER */}
-<footer className="foot">
-  <div className="wrap footer-content">
-    <p className="footer-disclaimer">
-      PojokCinema tidak menyimpan atau mengunggah file film di server kami.
-      Konten berasal dari berbagai sumber pihak ketiga di internet.
-    </p>
+      <footer className="foot">
+        <div className="wrap footer-content">
+          <p className="footer-disclaimer">
+            PojokCinema tidak menyimpan atau mengunggah file film di server kami.
+            Konten berasal dari berbagai sumber pihak ketiga di internet.
+          </p>
 
-    <a
-      href="https://t.me/+56fpqRoj9c9iYzg1"
-      target="_blank"
-      rel="noopener noreferrer"
-      className="footer-telegram"
-    >
-      <i className="fa-brands fa-telegram"></i>
-      <span>Telegram</span>
-    </a>
-  </div>
-</footer>
+          <a
+            href="https://t.me/+56fpqRoj9c9iYzg1"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="footer-telegram"
+          >
+            <i className="fa-brands fa-telegram"></i>
+            <span>Telegram</span>
+          </a>
+        </div>
+      </footer>
     </>
   );
 }
