@@ -1,4 +1,3 @@
-
 import { useSearchParams } from 'react-router-dom';
 import { Hero } from '../components/Hero';
 import { MediaGrid } from '../components/MediaCard';
@@ -10,16 +9,23 @@ import {
 } from '../components/State';
 import { useDiscover } from '../hooks/queries';
 
-import type { MediaType, SortKey } from '../types/tmdb';
+import type { DiscoverFilters, MediaType, SortKey } from '../types/tmdb';
 
 export default function BrowsePage({ type }: { type: MediaType }) {
   const [sp, setSp] = useSearchParams();
 
   const isTV = type === 'tv';
 
-  const genreId = sp.get('genre')
-    ? Number(sp.get('genre'))
-    : null;
+  const genreValue = Number(sp.get('genre'));
+  const yearValue = Number(sp.get('year'));
+
+  const filters: DiscoverFilters = {
+    genreId: Number.isInteger(genreValue) && genreValue > 0 ? genreValue : null,
+    country: sp.get('country') || null,
+    year: Number.isInteger(yearValue) && yearValue >= 1870 && yearValue <= new Date().getFullYear()
+      ? yearValue
+      : null,
+  };
 
   const sort = (sp.get('sort') as SortKey) || 'popularity';
 
@@ -41,25 +47,24 @@ export default function BrowsePage({ type }: { type: MediaType }) {
     setSp(next);
   };
 
- 
+  // Hero tetap menampilkan daftar populer tanpa filter katalog.
+  const heroList = useDiscover(type, {
+    genreId: null,
+    country: null,
+    year: null,
+  }, 'popularity', 1);
 
-  // Data khusus Hero: selalu populer dan tidak terpengaruh filter katalog.
-  const heroList = useDiscover(type, null, 'popularity', 1);
-
-  // Data katalog: mengikuti filter, sorting, dan pagination.
-  const list = useDiscover(type, genreId, sort, page);
+  // Katalog mengikuti seluruh filter dari URL.
+  const list = useDiscover(type, filters, sort, page);
 
   return (
     <>
-      {/* HERO BANNER */}
       {heroList.data?.results.length ? (
         <Hero items={heroList.data.results} type={type} />
       ) : null}
 
       <main className="browse-page">
         <div className="wrap">
-
-          {/* RESULTS */}
           <section className="browse-results">
             <div className="browse-results-heading">
               <h2>
@@ -81,7 +86,7 @@ export default function BrowsePage({ type }: { type: MediaType }) {
             {list.isSuccess && list.data.results.length === 0 && (
               <EmptyState
                 title="Tidak ada judul"
-                hint="Coba pilih genre atau urutan lainnya."
+                hint="Coba ubah genre, negara, tahun, atau urutan."
               />
             )}
 
@@ -100,7 +105,6 @@ export default function BrowsePage({ type }: { type: MediaType }) {
               </>
             )}
           </section>
-
         </div>
       </main>
     </>
