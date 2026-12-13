@@ -32,9 +32,6 @@ export function Layout() {
   const countries = useCountries();
 
   const isSearchPage = location.pathname === '/search';
-  const isBrowsePage =
-    location.pathname === '/movies' || location.pathname === '/tv';
-
   const genres = filterType === 'movie'
     ? movieGenres.data ?? []
     : tvGenres.data ?? [];
@@ -72,7 +69,9 @@ export function Layout() {
 
   useEffect(() => {
     setSearchOpen(false);
-    closeMenus();
+    setMenuOpen(false);
+    setMoreOpen(false);
+    setActiveFilter(null);
   }, [location.pathname, location.search]);
 
   useEffect(() => {
