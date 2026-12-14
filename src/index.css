@@ -1,7 +1,6 @@
 /* =========================================================
-   POJOKFILM — GLOBAL STYLESHEET
-   Refactored + visual upgrade
-   Compatible with existing Layout.tsx, Hero.tsx, MediaCard.tsx
+   POJOKCINEMA — GLOBAL STYLESHEET (revised)
+   Compatible with Layout.tsx, Hero.tsx, MediaCard.tsx, Homepage.tsx (revised)
 ========================================================= */
 
 /* 1. DESIGN TOKENS & RESET
@@ -17,7 +16,7 @@
 
   --text: #eef1f6;
   --muted: #929bad;
-  --text-muted: #929bad;
+  --text-muted: var(--muted); /* alias, dipakai di footer */
 
   --curtain: #c0304a;
   --curtain-hover: #dc3b59;
@@ -33,6 +32,7 @@
 
   --hdr-h: 64px;
   --content-width: 1320px;
+  --gutter: clamp(16px, 4vw, 42px);
 
   --shadow-sm: 0 5px 18px rgba(0, 0, 0, 0.18);
   --shadow-lg: 0 18px 48px rgba(0, 0, 0, 0.42);
@@ -92,7 +92,8 @@ img {
 button:focus-visible,
 a:focus-visible,
 input:focus-visible,
-select:focus-visible {
+select:focus-visible,
+[role="button"]:focus-visible {
   outline: 2px solid var(--amber);
   outline-offset: 3px;
 }
@@ -116,7 +117,7 @@ select:focus-visible {
 .wrap {
   width: min(100%, var(--content-width));
   margin-inline: auto;
-  padding-inline: clamp(16px, 4vw, 42px);
+  padding-inline: var(--gutter);
 }
 
 h1,
@@ -134,16 +135,45 @@ p {
 }
 
 /* 2. HEADER & DESKTOP NAVIGATION
+   Transparan di atas halaman, solid saat .scrolled
+   (Layout.tsx juga menambah .scrolled saat menu/cari terbuka).
 ========================================================= */
 .hdr {
   position: sticky;
   top: 0;
   z-index: 100;
   height: var(--hdr-h);
-  background: rgba(11, 14, 20, 0.76);
-  border-bottom: 1px solid rgba(255, 255, 255, 0.055);
-  backdrop-filter: blur(18px) saturate(135%);
-  -webkit-backdrop-filter: blur(18px) saturate(135%);
+  background: transparent;
+  border-bottom: none;
+  box-shadow: none;
+  -webkit-backdrop-filter: blur(0);
+  backdrop-filter: blur(0);
+  transition:
+    background 0.3s ease,
+    -webkit-backdrop-filter 0.3s ease,
+    backdrop-filter 0.3s ease;
+}
+
+/* Gradien tipis agar menu tetap terbaca di atas poster terang */
+.hdr::before {
+  position: absolute;
+  inset: 0 0 -28px;
+  z-index: -1;
+  background: linear-gradient(to bottom, rgba(5, 7, 11, 0.6), transparent);
+  opacity: 1;
+  pointer-events: none;
+  transition: opacity 0.3s ease;
+  content: "";
+}
+
+.hdr.scrolled {
+  background: rgba(11, 14, 20, 0.92);
+  -webkit-backdrop-filter: blur(16px) saturate(140%);
+  backdrop-filter: blur(16px) saturate(140%);
+}
+
+.hdr.scrolled::before {
+  opacity: 0;
 }
 
 .hdr .wrap {
@@ -153,17 +183,21 @@ p {
   height: 100%;
 }
 
+/* LOGO */
 .logo {
-  flex: 0 0 auto;
-  color: #fff;
-  font: 700 23px/1 var(--display);
-  letter-spacing: -0.035em;
-  white-space: nowrap;
-  transition: color 0.2s ease;
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+  height: 100%;
 }
 
-.logo:hover {
-  color: #ffd8df;
+.logo img {
+  display: block;
+  width: auto;
+  height: 38px;
+  max-width: 180px;
+  object-fit: contain;
+  object-position: left center;
 }
 
 .nav {
@@ -230,6 +264,7 @@ p {
   background: #1b2230;
   box-shadow: 0 0 0 3px rgba(232, 163, 61, 0.11);
 }
+
 /* 3. MOBILE HEADER CONTROLS
 ========================================================= */
 .mobile-actions {
@@ -239,8 +274,8 @@ p {
 .mobile-actions button {
   align-items: center;
   justify-content: center;
-  width: 38px;
-  height: 40px;
+  width: 44px;
+  height: 44px;
   padding: 0;
   border: 0;
   border-radius: 10px;
@@ -332,7 +367,6 @@ p {
   background: rgba(255, 255, 255, 0.075);
 }
 
-.more-chevron,
 .more-chevron-icon {
   width: 15px;
   height: 15px;
@@ -344,7 +378,6 @@ p {
   transition: transform 0.22s ease;
 }
 
-.more-trigger.active .more-chevron,
 .more-trigger.active .more-chevron-icon {
   transform: rotate(180deg);
 }
@@ -513,29 +546,36 @@ p {
 }
 
 /* 5. CINEMATIC HERO
+   Gradien bawah berakhir di var(--bg) agar menyatu dengan konten
+   dan footer tanpa garis batas warna.
 ========================================================= */
 .hero {
   position: relative;
   isolation: isolate;
   display: block;
   width: 100%;
+  height: min(900px, 100vh);
   height: min(900px, 100svh);
   min-height: 620px;
   margin-top: calc(-1 * var(--hdr-h));
   overflow: hidden;
   background: #080a0f;
   color: #fff;
-  border-bottom: 1px solid var(--line);
+}
+
+/* Placeholder selama data hero dimuat (mencegah layout shift) */
+.hero--skeleton {
+  background: linear-gradient(0deg, var(--bg), var(--surface));
 }
 
 .hero-bg {
   position: absolute;
   inset: 0;
   z-index: -2;
-  background-color: #080a0f;
-  background-size: cover;
-  background-position: center 30%;
-  background-repeat: no-repeat;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 30%;
   transform: scale(1.015);
   animation: hero-image-in 0.8s ease both;
 }
@@ -558,28 +598,30 @@ p {
   background:
     linear-gradient(
       90deg,
-      rgba(5, 7, 11, 0.94) 0%,
-      rgba(5, 7, 11, 0.76) 27%,
-      rgba(5, 7, 11, 0.28) 62%,
-      rgba(5, 7, 11, 0.12) 100%
+      rgba(5, 7, 11, 0.92) 0%,
+      rgba(5, 7, 11, 0.7) 27%,
+      rgba(5, 7, 11, 0.25) 62%,
+      rgba(5, 7, 11, 0.1) 100%
     ),
     linear-gradient(
       0deg,
       var(--bg) 0%,
-      rgba(11, 14, 20, 0.84) 9%,
-      rgba(11, 14, 20, 0.16) 48%,
-      rgba(11, 14, 20, 0.1) 100%
+      rgba(11, 14, 20, 0.85) 10%,
+      rgba(11, 14, 20, 0.2) 45%,
+      transparent 100%
     );
 }
 
+/* Sejajar dengan tepi kiri .wrap, berapa pun lebar layarnya */
 .hero-content {
   position: absolute;
   z-index: 2;
-  left: 0;
   bottom: clamp(48px, 7vh, 82px);
-  width: min(760px, 68%);
-  padding-left: max(42px, calc((100vw - var(--content-width)) / 2 + 42px));
-  padding-right: 28px;
+  left: calc((100% - min(100%, var(--content-width))) / 2 + var(--gutter));
+  width: min(720px, 68%);
+}
+
+.hero-slide {
   animation: hero-content-in 0.55s var(--ease) both;
 }
 
@@ -661,6 +703,7 @@ p {
   line-height: 1.75;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 3;
+  line-clamp: 3;
 }
 
 .hero-actions {
@@ -704,8 +747,8 @@ p {
   border-color: rgba(255, 255, 255, 0.15);
   background: rgba(255, 255, 255, 0.1);
   color: #fff;
-  backdrop-filter: blur(10px);
   -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
 }
 
 .hero-btn--secondary:hover {
@@ -722,6 +765,7 @@ p {
 }
 
 .hero-dot {
+  position: relative;
   width: 7px;
   height: 7px;
   padding: 0;
@@ -732,6 +776,13 @@ p {
   transition:
     width 0.25s ease,
     background 0.25s ease;
+}
+
+/* Area sentuh diperbesar tanpa mengubah tampilan */
+.hero-dot::before {
+  position: absolute;
+  inset: -9px -5px;
+  content: "";
 }
 
 .hero-dot:hover {
@@ -754,6 +805,17 @@ p {
   overflow: hidden;
   background: #000;
   border-bottom: 1px solid var(--line);
+}
+
+/* Gradien atas agar navbar transparan tetap terbaca di atas player */
+.hero-player::after {
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: 2;
+  height: calc(var(--hdr-h) + 40px);
+  background: linear-gradient(to bottom, rgba(0, 0, 0, 0.55), transparent);
+  pointer-events: none;
+  content: "";
 }
 
 .hero-player iframe {
@@ -889,6 +951,16 @@ p {
   font-size: 23px;
 }
 
+/* Konten beranda tepat di bawah hero: cukup sedikit jarak,
+   hero sudah memudar ke warna latar */
+.hero + .wrap {
+  padding-top: clamp(8px, 2vw, 24px);
+}
+
+.hero + .wrap > .sec:first-child {
+  padding-top: 0;
+}
+
 /* 9. MOVIE GRID, ROW & POSTER CARDS
 ========================================================= */
 .grid {
@@ -897,12 +969,15 @@ p {
   gap: 24px 17px;
 }
 
+/* Padding + margin negatif: outline fokus kartu tidak terpotong
+   oleh overflow-x */
 .row {
   display: grid;
   grid-auto-flow: column;
   grid-auto-columns: 155px;
   gap: 16px;
-  padding-bottom: 13px;
+  margin: -4px -4px 0;
+  padding: 4px 4px 13px;
   overflow-x: auto;
   overscroll-behavior-inline: contain;
   scroll-snap-type: x proximity;
@@ -941,6 +1016,16 @@ p {
     filter 0.35s ease;
 }
 
+/* Fallback bila poster tidak tersedia */
+.card .ph .nop {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: var(--muted);
+  font-size: 28px;
+}
+
 .card:hover .ph img {
   transform: scale(1.055);
   filter: brightness(1.06);
@@ -956,6 +1041,7 @@ p {
   line-height: 1.4;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
+  line-clamp: 2;
 }
 
 .card:hover .t {
@@ -980,6 +1066,7 @@ p {
   font-size: 11px;
   font-weight: 750;
   line-height: 1.2;
+  -webkit-backdrop-filter: blur(8px);
   backdrop-filter: blur(8px);
 }
 
@@ -1080,6 +1167,11 @@ p {
 
 select.chip {
   appearance: none;
+  -webkit-appearance: none;
+  padding-right: 32px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23929bad' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 12px center;
   cursor: pointer;
 }
 
@@ -1326,6 +1418,9 @@ main.search-page {
 }
 
 /* 15. CAST & CREW
+   Catatan: selector cadangan berbasis posisi dipertahankan agar
+   tidak merusak markup lama. Idealnya JSX memakai .cast-name /
+   .cast-character saja.
 ========================================================= */
 .cast {
   display: grid;
@@ -1520,6 +1615,7 @@ main.search-page {
   line-height: 1.65;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
+  line-clamp: 2;
 }
 
 .tv-loading {
@@ -1546,12 +1642,23 @@ main.search-page {
   gap: 24px;
 }
 
-.footer-disclaimer {
+.footer-text {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
   max-width: 760px;
+}
+
+.footer-disclaimer,
+.footer-tmdb {
   margin: 0;
   color: var(--text-muted);
   font-size: 12px;
   line-height: 1.7;
+}
+
+.footer-tmdb {
+  opacity: 0.85;
 }
 
 .footer-telegram {
@@ -1565,8 +1672,10 @@ main.search-page {
   transition: color 0.2s ease;
 }
 
-.footer-telegram i {
-  font-size: 19px;
+.footer-telegram svg {
+  width: 19px;
+  height: 19px;
+  fill: currentColor;
 }
 
 .footer-telegram:hover {
@@ -1609,21 +1718,23 @@ main.search-page {
   :root {
     --hdr-h: 60px;
   }
+
+  .logo img {
+    height: 30px;
+    max-width: 145px;
+  }
+
   .cast {
     display: flex;
     flex-wrap: nowrap;
     gap: 12px;
-
     width: 100%;
     overflow-x: auto;
     overflow-y: hidden;
-
     padding: 3px 2px 14px;
-
     scroll-snap-type: x proximity;
     overscroll-behavior-x: contain;
     -webkit-overflow-scrolling: touch;
-
     scrollbar-width: none;
   }
 
@@ -1634,7 +1745,6 @@ main.search-page {
   .cast > a {
     flex: 0 0 112px;
     min-width: 112px;
-
     padding: 11px;
     scroll-snap-align: start;
   }
@@ -1645,21 +1755,12 @@ main.search-page {
     height: 64px;
     margin-bottom: 9px;
   }
-  .hdr {
-    background: rgba(11, 14, 20, 0.9);
-    backdrop-filter: blur(18px) saturate(140%);
-    -webkit-backdrop-filter: blur(18px) saturate(140%);
-  }
 
   .hdr .wrap {
     position: relative;
     justify-content: space-between;
     gap: 12px;
     height: 100%;
-  }
-
-  .hdr .logo {
-    font-size: 21px;
   }
 
   .hdr .nav {
@@ -1751,11 +1852,11 @@ main.search-page {
     display: flex;
     align-items: center;
     flex: 0 0 auto;
-    gap: 5px;
+    gap: 2px;
   }
 
-  /* Hidden until the search icon is pressed.
-     On the search route Layout.tsx adds .is-open. */
+  /* Disembunyikan sampai ikon cari ditekan.
+     Di halaman /search, Layout.tsx menambah .is-open. */
   .hdr .sbox {
     position: absolute;
     top: calc(100% + 8px);
@@ -1798,14 +1899,16 @@ main.search-page {
   }
 
   .hero {
+    height: min(760px, 88vh);
     height: min(760px, 88svh);
     min-height: 590px;
   }
 
   .hero-bg {
-    background-position: center center;
+    object-position: center center;
   }
 
+  /* Teks hero berada di bawah, jadi gradien bawah harus lebih pekat */
   .hero-overlay {
     background:
       linear-gradient(
@@ -1819,9 +1922,9 @@ main.search-page {
   }
 
   .hero-content {
+    right: var(--gutter);
     bottom: 34px;
-    width: 100%;
-    padding-inline: 24px;
+    width: auto;
   }
 
   .hero-title {
@@ -1833,7 +1936,6 @@ main.search-page {
   .hero-description {
     max-width: 560px;
     font-size: 13px;
-    -webkit-line-clamp: 3;
   }
 
   .hero-genres {
@@ -1912,16 +2014,8 @@ main.search-page {
 /* 21. SMALL MOBILE — <= 480px
 ========================================================= */
 @media (max-width: 480px) {
-  .wrap {
-    padding-inline: 16px;
-  }
-
   .hdr .wrap {
     padding-inline: 15px;
-  }
-
-  .hdr .logo {
-    font-size: 20px;
   }
 
   .hero {
@@ -1931,12 +2025,10 @@ main.search-page {
 
   .hero-content {
     bottom: 28px;
-    padding-inline: 18px;
   }
 
   .hero-badge {
     margin-bottom: 13px;
-    font-size: 9px;
   }
 
   .hero-title {
@@ -1959,7 +2051,6 @@ main.search-page {
     margin-bottom: 15px;
     font-size: 12px;
     line-height: 1.65;
-    -webkit-line-clamp: 3;
   }
 
   .hero-actions {
@@ -1968,10 +2059,10 @@ main.search-page {
   }
 
   .hero-btn {
-    min-height: 40px;
+    min-height: 42px;
     padding-inline: 12px;
     border-radius: 8px;
-    font-size: 11px;
+    font-size: 12px;
   }
 
   .hero-dots {
@@ -2024,7 +2115,7 @@ main.search-page {
     right: 5px;
     bottom: 5px;
     padding: 3px 6px;
-    font-size: 10px;
+    font-size: 11px;
   }
 
   .browse-page {
@@ -2099,8 +2190,7 @@ main.search-page {
   }
 
   .ep p {
-    font-size: 10px;
-    -webkit-line-clamp: 2;
+    font-size: 11px;
   }
 
   .footer-content {
@@ -2110,7 +2200,8 @@ main.search-page {
     text-align: center;
   }
 
-  .footer-disclaimer {
+  .footer-disclaimer,
+  .footer-tmdb {
     font-size: 11px;
   }
 
@@ -2132,16 +2223,12 @@ main.search-page {
     gap: 7px;
   }
 
-  .hdr .logo {
-    font-size: 18px;
-  }
-
   .mobile-actions {
-    gap: 1px;
+    gap: 0;
   }
 
   .mobile-actions button {
-    width: 34px;
+    width: 40px;
   }
 
   .hero {
@@ -2152,13 +2239,9 @@ main.search-page {
     font-size: 33px;
   }
 
-  .hero-content {
-    padding-inline: 16px;
-  }
-
   .hero-btn {
     padding-inline: 10px;
-    font-size: 10px;
+    font-size: 11px;
   }
 
   .grid,
@@ -2184,7 +2267,7 @@ main.search-page {
 }
 
 /* 23. HOVER CAPABILITY
-   Avoid sticky hover effects on touch devices.
+   Hindari efek hover yang "menempel" di perangkat sentuh.
 ========================================================= */
 @media (hover: none) {
   .card:hover .ph img,
@@ -2199,25 +2282,9 @@ main.search-page {
     transform: none;
   }
 }
-/* Navbar default: transparan */
-.hdr {
-  background: transparent;
-  border-bottom: 1px solid transparent;
-  backdrop-filter: none;
-  transition:
-    background 0.3s ease,
-    border-color 0.3s ease,
-    backdrop-filter 0.3s ease;
-}
 
-/* Navbar ketika halaman di-scroll */
-.hdr.scrolled {
-  background: rgba(13, 16, 22, 0.92);
-  border-bottom-color: rgba(255, 255, 255, 0.07);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
-}
-/* PERSON PAGE */
+/* 24. PERSON PAGE
+========================================================= */
 .person-layout {
   display: grid;
   grid-template-columns: 180px minmax(0, 1fr);
@@ -2253,13 +2320,31 @@ main.search-page {
   }
 }
 
-/* ADVERTISEMENT BANNER */
+/* 25. ADVERTISEMENT BANNER
+========================================================= */
 .ad-banner {
+  position: relative;
   width: 100%;
   margin: 24px 0;
   overflow: hidden;
   border-radius: 10px;
   background: var(--surface);
+}
+
+.ad-banner::before {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  z-index: 1;
+  padding: 2px 7px;
+  border-radius: 4px;
+  background: rgba(0, 0, 0, 0.6);
+  color: rgba(255, 255, 255, 0.8);
+  font-size: 10px;
+  font-weight: 600;
+  line-height: 1.5;
+  pointer-events: none;
+  content: "Iklan";
 }
 
 .ad-banner a {
@@ -2283,5 +2368,141 @@ main.search-page {
   .ad-banner img,
   .ad-banner video {
     aspect-ratio: 4 / 1;
+  }
+}
+
+/* =========================================================
+   26. HERO — SEAMLESS TRANSITION & MOBILE FIX
+========================================================= */
+
+.hero {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  border: 0;
+  outline: 0;
+  box-shadow: none;
+}
+
+/* Background image */
+.hero-bg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: cover;
+  object-position: center 30%;
+}
+
+/* Overlay utama */
+.hero-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+}
+
+/* Gradient transisi Hero ke konten */
+.hero::after {
+  content: "";
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 1;
+  height: 220px;
+  pointer-events: none;
+
+  background: linear-gradient(
+    to bottom,
+    transparent 0%,
+    rgba(11, 14, 20, 0.3) 30%,
+    rgba(11, 14, 20, 0.75) 68%,
+    #0b0e14 100%
+  );
+}
+
+/* Konten Hero tetap di atas gradient */
+.hero-content {
+  z-index: 2;
+}
+
+/* Section pertama menyatu dengan Hero */
+.hero + .wrap {
+  position: relative;
+  padding-top: clamp(8px, 2vw, 24px);
+  background: #0b0e14;
+  border: 0;
+  outline: 0;
+  box-shadow: none;
+}
+
+.hero + .wrap > .sec:first-child {
+  padding-top: 0;
+}
+
+/* MOBILE */
+@media (max-width: 768px) {
+  .hero {
+    height: min(760px, 88svh);
+    min-height: 570px;
+    margin-bottom: 0;
+  }
+
+  .hero-bg {
+    object-position: center 25%;
+  }
+
+  .hero-overlay {
+    background: linear-gradient(
+      to bottom,
+      rgba(5, 7, 11, 0.12) 0%,
+      rgba(11, 14, 20, 0.35) 35%,
+      rgba(11, 14, 20, 0.88) 75%,
+      #0b0e14 100%
+    );
+  }
+
+  .hero::after {
+    height: 190px;
+  }
+
+  .hero-content {
+    bottom: 45px;
+  }
+
+  .hero + .wrap {
+    padding-top: 10px;
+  }
+}
+
+/* SMALL MOBILE */
+@media (max-width: 480px) {
+  .hero {
+    height: 640px;
+    min-height: 550px;
+  }
+
+  .hero-bg {
+    object-position: center 22%;
+  }
+
+  .hero::after {
+    height: 165px;
+  }
+
+  .hero-content {
+    bottom: 38px;
+  }
+}
+
+/* EXTRA SMALL MOBILE */
+@media (max-width: 360px) {
+  .hero {
+    min-height: 530px;
+  }
+
+  .hero-content {
+    bottom: 30px;
   }
 }

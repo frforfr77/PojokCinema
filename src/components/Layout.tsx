@@ -221,17 +221,21 @@ export function Layout() {
       <header className={`hdr ${scrolled ? 'scrolled' : ''}`}>
         <div className="wrap">
           {/* LOGO */}
-          <Link
-            to="/"
-            className="logo"
-            aria-label="Kembali ke beranda"
-            onClick={() => {
-              closeMenus();
-              setSearchOpen(false);
-            }}
-          >
-            PojokFilm
-          </Link>
+<Link
+  to="/"
+  className="logo"
+  aria-label="Kembali ke beranda"
+  onClick={() => {
+    closeMenus();
+    setSearchOpen(false);
+    window.scrollTo({
+      top: 0,
+      behavior: 'smooth',
+    });
+  }}
+>
+  <img src="/logo/logo.png" alt="PojokCinema" />
+</Link>
 
           {/* NAVIGATION */}
           <nav
